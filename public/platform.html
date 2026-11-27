@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secret Santa · All rooms</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="signin hidden" id="loginView">
+    <div class="signin-bar">
+      <span class="brand-tile"><i data-icon="gift" data-size="18"></i></span>
+      <span class="sh-title">Secret Santa <small style="color:var(--ink-faint);font-size:14px">· Platform</small></span>
+      <a class="btn btn-secondary btn-sm" href="/"><i data-icon="arrowLeft" data-size="16"></i> <span class="btn-label">Home</span></a>
+    </div>
+    <div class="signin-hero">
+      <div class="signin-grid">
+        <div class="signin-copy fade-up">
+          <div class="eyebrow">Platform owner</div>
+          <h1>Every room, in one list</h1>
+          <p class="lead">See all the teams using this Secret Santa service, open any room's organiser console, or delete old rooms.</p>
+        </div>
+        <div class="signin-card fade-up">
+          <h2>Platform sign in</h2>
+          <p class="sub">Uses ADMIN_USERNAME and ADMIN_PASSWORD from the server settings.</p>
+          <form id="loginForm" novalidate>
+            <label class="lbl" for="u">Username</label>
+            <input class="input" id="u" type="text" autocomplete="username" />
+            <label class="lbl" for="p">Password</label>
+            <input class="input" id="p" type="password" autocomplete="current-password" />
+            <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:22px">Sign in</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app hidden" id="listView">
+    <header class="sh">
+      <a class="sh-logo" href="/platform">
+        <span class="brand-tile"><i data-icon="gift" data-size="18"></i></span>
+        <span class="sh-title">Secret Santa <small>· Platform</small></span>
+      </a>
+      <div class="sh-right">
+        <button class="btn btn-secondary btn-sm" id="logoutBtn"><i data-icon="logout" data-size="16"></i> <span class="btn-label">Sign out</span></button>
+      </div>
+    </header>
+    <div class="app-body">
+      <main class="app-main">
+        <section class="page">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Platform</div>
+              <h1 class="t-h1">All rooms</h1>
+              <p class="sub" id="sub"></p>
+            </div>
+            <div class="page-actions"><a class="btn btn-accent" href="/#create"><i data-icon="sparkles" data-size="16"></i> Create a room</a></div>
+          </div>
+          <div class="card card-flush">
+            <div class="table-wrap">
+              <table class="table stack-on-phone">
+                <thead><tr><th>Room</th><th>Exchange</th><th>Organiser</th><th>Members</th><th>Created</th><th class="actions">Actions</th></tr></thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/ui.js"></script>
+  <script>
+    (() => {
+      const { h, ic, toast, confirmDlg, api, parseDay, fmt, hydrateIcons } = UI;
+      const $ = (id) => document.getElementById(id);
+      const show = (el, on) => el.classList.toggle('hidden', !on);
+
+      async function load() {
+        const d = await api('/api/platform/rooms');
+        show($('loginView'), false);
+        show($('listView'), true);
+        $('sub').textContent = `${d.rooms.length} room${d.rooms.length === 1 ? '' : 's'} · storage: ${d.storage === 'redis' ? 'Upstash Redis' : 'local files'} · email: ${d.emailEnabled ? 'on' : 'not set up'}`;
+        const tb = $('rows');
+        tb.replaceChildren();
+        if (!d.rooms.length) tb.append(h('tr', {}, h('td', { colspan: '6' }, h('div', { class: 'empty' }, ic('gift', 28), h('div', {}, 'No rooms yet.')))));
+        d.rooms.forEach((r) => {
+          const ev = parseDay(r.eventDate);
+          tb.append(
+            h('tr', {},
+              h('td', { class: 'cell-person' }, h('div', {}, h('div', { class: 'n', style: 'font-weight:600' }, r.teamName || '—'), h('div', { class: 'e faint' }, `${r.eventName} · `, h('span', { class: 'code-text', style: 'font-size:12px;letter-spacing:1px' }, r.code)))),
+              h('td', { class: 'nowrap', 'data-label': 'Exchange' }, ev ? fmt.day(ev) : '–'),
+              h('td', { 'data-label': 'Organiser' }, r.organiser),
+              h('td', { class: 'nowrap', 'data-label': 'Members' }, `${r.members} · ${r.picked} picked`),
+              h('td', { class: 'nowrap muted', 'data-label': 'Created' }, fmt.dt(r.createdAt)),
+              h('td', { class: 'actions' },
+                h('button', { class: 'btn btn-secondary btn-xs', onclick: () => open(r) }, ic('shield', 14), 'Open console'),
+                h('button', { class: 'btn btn-tertiary btn-xs text-danger', onclick: () => del(r) }, ic('trash', 14), 'Delete'))
+            )
+          );
+        });
+      }
+      async function open(r) {
+        try {
+          await api(`/api/platform/rooms/${r.code}/open`, {});
+          location.href = '/admin';
+        } catch (e) {
+          toast(e.message, 'err');
+        }
+      }
+      async function del(r) {
+        if (!(await confirmDlg(`Delete room ${r.code}?`, `${r.teamName}: ${r.members} members. This removes the room for everyone. A final backup is kept.`, { confirmText: 'Delete room', danger: true }))) return;
+        try {
+          await api(`/api/platform/rooms/${r.code}`, undefined, 'DELETE');
+          toast('Room deleted.');
+          load();
+        } catch (e) {
+          toast(e.message, 'err');
+        }
+      }
+      $('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await api('/api/platform/login', { username: $('u').value, password: $('p').value });
+          $('p').value = '';
+          load();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+      $('logoutBtn').addEventListener('click', async () => {
+        await api('/api/platform/logout', {});
+        location.reload();
+      });
+      hydrateIcons();
+      api('/api/platform/me').then((r) => (r.loggedIn ? load() : show($('loginView'), true))).catch(() => show($('loginView'), true));
+    })();
+  </script>
+</body>
+</html>

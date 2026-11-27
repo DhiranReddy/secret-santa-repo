@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secret Santa · Organiser</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- ======================= Not signed in ======================= -->
+  <div class="signin hidden" id="loginView">
+    <div class="signin-bar">
+      <span class="brand-tile"><i data-icon="gift" data-size="18"></i></span>
+      <span class="sh-title">Secret Santa <small style="color:var(--ink-faint);font-size:14px">· Organiser</small></span>
+      <a class="btn btn-secondary btn-sm" href="/"><i data-icon="arrowLeft" data-size="16"></i> <span class="btn-label">Home</span></a>
+    </div>
+    <div class="signin-hero">
+      <div class="signin-grid">
+        <div class="signin-copy fade-up">
+          <div class="eyebrow">Organiser console</div>
+          <h1>Run your team's exchange from one place</h1>
+          <p class="lead">Invite people, track picks, chase anyone who hasn't picked, and run the grand reveal on the big screen.</p>
+        </div>
+        <div class="signin-card fade-up">
+          <h2 id="loginTitle">Sign in to your room</h2>
+          <p class="sub" id="loginSub">Organisers sign in with their room code, email and password.</p>
+          <a class="btn btn-primary btn-lg btn-block" href="/" style="margin-top:20px">Go to sign in <i data-icon="arrowRight" data-size="18"></i></a>
+          <a class="btn btn-accent btn-lg btn-block" href="/#create" style="margin-top:10px"><i data-icon="sparkles" data-size="18"></i> Create a new room</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= Console ======================= -->
+  <div class="app hidden" id="dashView">
+    <header class="sh">
+      <a class="sh-logo" href="#overview">
+        <span class="brand-tile"><i data-icon="gift" data-size="18"></i></span>
+        <span class="sh-title">Secret Santa <small id="shTeam">· Organiser</small></span>
+      </a>
+      <div class="sh-right">
+        <a class="btn btn-accent btn-sm" href="/admin/reveal" target="_blank" rel="noopener"><i data-icon="sparkles" data-size="16"></i> <span class="btn-label">Grand reveal</span></a>
+        <div class="menu-wrap">
+          <button class="avatar-btn" data-menu="admMenu" aria-label="Account">
+            <span class="avatar" id="admInitials">OR</span><i data-icon="chevronDown" data-size="14" data-sw="2.5"></i>
+          </button>
+          <div class="menu hidden" id="admMenu" data-menu-panel>
+            <div class="menu-head">
+              <span class="avatar avatar-lg" id="admInitials2">OR</span>
+              <div style="min-width:0"><div class="menu-name" id="admName">Organiser</div><div class="menu-email" id="admEmail"></div></div>
+            </div>
+            <div class="menu-section">
+              <div class="t-caption faint">Room code</div>
+              <div class="code-text" id="admCode"></div>
+            </div>
+            <div class="menu-body">
+              <a class="menu-item" href="/" style="text-decoration:none"><i data-icon="external" data-size="18"></i> Participant view</a>
+              <a class="menu-item hidden" href="/platform" style="text-decoration:none" id="platformLink"><i data-icon="dashboard" data-size="18"></i> All rooms</a>
+              <button class="menu-item danger" id="logoutBtn"><i data-icon="logout" data-size="18"></i> Sign out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <nav class="side" aria-label="Main" id="sideNav"></nav>
+
+      <main class="app-main">
+        <!-- ============ Overview ============ -->
+        <section class="page" data-page="overview">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow" id="ovTeam"></div>
+              <h1 class="t-h1">Dashboard</h1>
+              <p class="sub" id="ovSub"></p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" data-export><i data-icon="download" data-size="16"></i> Download Excel</button>
+            </div>
+          </div>
+          <div class="kpis" id="kpis"></div>
+          <div class="grid grid-3">
+            <div class="card">
+              <div class="card-head"><h2>Needs attention</h2><a class="btn btn-tertiary btn-sm" href="#participants">View all</a></div>
+              <ul class="check-list compact" id="attention"></ul>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Status</h2><a class="btn btn-tertiary btn-sm" href="#settings">Settings</a></div>
+              <dl class="kv" id="statusKv"></dl>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Run of show</h2></div>
+              <ul class="timeline" id="runOfShow"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Participants ============ -->
+        <section class="page hidden" data-page="participants">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">People</div>
+              <h1 class="t-h1">Participants</h1>
+              <p class="sub" id="ptSub"></p>
+            </div>
+            <div class="page-actions">
+              <a class="btn btn-secondary" href="#invites"><i data-icon="mail" data-size="16"></i> Invite people</a>
+              <button class="btn btn-primary" id="addBtn"><i data-icon="userPlus" data-size="16"></i> Add manually</button>
+            </div>
+          </div>
+          <div class="card card-flush">
+            <div class="toolbar">
+              <div class="input-icon"><i data-icon="search" data-size="16"></i><input class="input input-sm" id="search" type="text" placeholder="Search name or email" /></div>
+              <div class="seg" id="filterSeg">
+                <button aria-pressed="true" data-filter="all">All</button>
+                <button aria-pressed="false" data-filter="unpicked">Not picked</button>
+                <button aria-pressed="false" data-filter="giftNotReady">Gift not ready</button>
+              </div>
+              <span class="grow"></span>
+              <label class="switch" style="align-items:center"><input type="checkbox" id="showMatches" /><span class="t" style="font-weight:500;white-space:nowrap">Show matches</span></label>
+              <div class="dd" id="copyDd">
+                <button class="btn btn-secondary btn-sm" data-dd="copyDd"><i data-icon="copy" data-size="16"></i> Copy emails <i data-icon="chevronDown" data-size="14"></i></button>
+                <div class="dd-menu">
+                  <button class="menu-item" data-copy="all"><i data-icon="users" data-size="16"></i> Everyone</button>
+                  <button class="menu-item" data-copy="unpicked"><i data-icon="clock" data-size="16"></i> Haven't picked yet</button>
+                  <button class="menu-item" data-copy="giftNotReady"><i data-icon="gift" data-size="16"></i> Picked, gift not ready</button>
+                  <button class="menu-item" data-copy="noHint"><i data-icon="sparkles" data-size="16"></i> Picked, no clue yet</button>
+                </div>
+              </div>
+              <div class="dd" id="remindDd">
+                <button class="btn btn-secondary btn-sm" data-dd="remindDd" id="remindBtn"><i data-icon="mail" data-size="16"></i> Remind <i data-icon="chevronDown" data-size="14"></i></button>
+                <div class="dd-menu">
+                  <button class="menu-item" data-remind="unpicked">Remind: pick your name</button>
+                  <button class="menu-item" data-remind="giftNotReady">Remind: get your gift ready</button>
+                  <button class="menu-item" data-remind="noHint">Remind: write your reveal clue</button>
+                  <button class="menu-item" data-remind="all">Event reminder to everyone</button>
+                </div>
+              </div>
+            </div>
+            <div class="banner banner-info" style="margin:16px 24px 0" id="drawInfo"></div>
+            <div class="table-wrap" style="margin-top:16px">
+              <table class="table stack-on-phone">
+                <thead><tr><th>Participant</th><th>Lunch</th><th>Joined</th><th>Picked</th><th>Gift</th><th>Clue</th><th>Gives gift to</th><th class="actions">Actions</th></tr></thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Invites ============ -->
+        <section class="page hidden" data-page="invites">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Grow the room</div>
+              <h1 class="t-h1">Invite people</h1>
+              <p class="sub">Everyone gets a personal link that opens sign-up for this room, with their email filled in.</p>
+            </div>
+          </div>
+          <div class="grid grid-main">
+            <div class="stack">
+              <div class="card">
+                <div class="card-head"><h2>Send invites</h2><span class="chip" id="emailChip"></span></div>
+                <form id="inviteForm">
+                  <label class="lbl" for="inviteEmails" style="margin-top:0">Email addresses <span class="hint">· separate with commas, spaces or new lines</span></label>
+                  <textarea class="input" id="inviteEmails" placeholder="priya@company.com, ben@company.com&#10;chitra@company.com"></textarea>
+                  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px">
+                    <button class="btn btn-primary" type="submit" id="inviteBtn"><i data-icon="send" data-size="16"></i> <span id="inviteBtnText">Send invites</span></button>
+                    <span class="t-caption faint" id="inviteHint"></span>
+                  </div>
+                </form>
+              </div>
+              <div class="card card-flush">
+                <div class="card-head"><h2>Invited</h2><span class="chip" id="inviteCount">0</span></div>
+                <div class="table-wrap" style="margin-top:12px">
+                  <table class="table stack-on-phone">
+                    <thead><tr><th>Email</th><th>Status</th><th class="actions">Actions</th></tr></thead>
+                    <tbody id="inviteRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <div class="card-head"><h2>Share the room</h2></div>
+                <p class="muted" id="shareNote"></p>
+                <div style="margin-top:14px"><div class="t-caption faint">Room code</div><div class="room-code-big" style="text-align:left;font-size:32px;margin:2px 0 12px" id="shareCode"></div></div>
+                <div class="share-row"><div class="secret-box"><span id="shareLink"></span></div><button class="btn btn-secondary btn-sm" id="copyLink"><i data-icon="copy" data-size="14"></i> Copy</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Pairing rules ============ -->
+        <section class="page hidden" data-page="rules">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Draw</div>
+              <h1 class="t-h1">Pairing rules</h1>
+              <p class="sub">Stop two people from drawing each other, for example close teammates or family. Rules can only change before anyone picks.</p>
+            </div>
+          </div>
+          <div class="grid grid-main">
+            <div class="card">
+              <div class="card-head"><h2>Rules</h2><span class="chip" id="ruleCount">0 rules</span></div>
+              <ul class="check-list" id="ruleList"></ul>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Add a rule</h2></div>
+              <form id="exclForm">
+                <label class="lbl" for="exA" style="margin-top:0">Person</label>
+                <select class="input" id="exA"></select>
+                <label class="lbl" for="exB">Can't draw, or be drawn by</label>
+                <select class="input" id="exB"></select>
+                <button class="btn btn-primary btn-block" type="submit" style="margin-top:18px"><i data-icon="unlink" data-size="16"></i> Add rule</button>
+              </form>
+              <div class="banner banner-warn hidden" id="rulesLocked" style="margin-top:14px"><i data-icon="lock" data-size="18"></i><div>Picking has started, so rules are locked. Reset the draw in Settings to change them.</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Settings ============ -->
+        <section class="page hidden" data-page="settings">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Room</div>
+              <h1 class="t-h1">Settings</h1>
+              <p class="sub">Event details, picking and the reveal.</p>
+            </div>
+          </div>
+          <div class="grid grid-main">
+            <form class="card" id="roomForm" novalidate>
+              <div class="card-head"><h2>Event details</h2><button class="btn btn-primary btn-sm" type="submit"><i data-icon="check" data-size="16"></i> Save</button></div>
+              <div class="row2">
+                <div><label class="lbl" for="sTeam" style="margin-top:0">Team name</label><input class="input" id="sTeam" maxlength="80" /></div>
+                <div><label class="lbl" for="sEvent" style="margin-top:0">Event name</label><input class="input" id="sEvent" maxlength="80" /></div>
+              </div>
+              <div class="row2">
+                <div><label class="lbl" for="sNote">Note</label><input class="input" id="sNote" maxlength="120" placeholder="e.g. Followed by team lunch" /></div>
+                <div><label class="lbl" for="sBudget">Gift budget</label><input class="input" id="sBudget" maxlength="40" /></div>
+              </div>
+              <div class="date-steps">
+                <div><label class="lbl" for="sJoinStart"><span class="step-n">1</span> Joining opens</label><input class="input" id="sJoinStart" type="date" /></div>
+                <div><label class="lbl" for="sJoinEnd"><span class="step-n">2</span> Joining closes</label><input class="input" id="sJoinEnd" type="date" /></div>
+                <div><label class="lbl" for="sPickStart"><span class="step-n">3</span> Picking opens</label><input class="input" id="sPickStart" type="date" /></div>
+                <div><label class="lbl" for="sDate"><span class="step-n">4</span> Exchange day</label><input class="input" id="sDate" type="date" /></div>
+              </div>
+              <div class="row3">
+                <div><label class="lbl" for="sTz">Timezone</label><select class="input" id="sTz"></select></div>
+                <div><label class="lbl" for="sDomain">Allowed email domain</label><input class="input" id="sDomain" placeholder="Any" /></div>
+                <div><label class="lbl" for="sJoin">Who can join</label><select class="input" id="sJoin"><option value="code">Anyone with the code</option><option value="invite">Invited people only</option></select></div>
+              </div>
+            </form>
+            <div class="stack">
+              <div class="card">
+                <div class="card-head"><h2>Picking</h2><span class="chip" id="pickChip"></span></div>
+                <div class="seg" id="pickSeg">
+                  <button type="button" data-mode="auto">By dates</button>
+                  <button type="button" data-mode="open">Open now</button>
+                  <button type="button" data-mode="closed">Closed</button>
+                </div>
+                <p class="muted t-caption" id="pickNote" style="margin-top:10px"></p>
+              </div>
+              <div class="card">
+                <label class="switch"><input type="checkbox" id="signupsClosed" /><span><span class="t">Close joining now</span><br /><span class="d">Otherwise joining closes on the date set in Event details.</span></span></label>
+                <div class="side-sep" style="margin:14px 0"></div>
+                <label class="switch"><input type="checkbox" id="revealToAll" /><span><span class="t">Show everyone their Secret Santa</span><br /><span class="d">Turn on after the exchange.</span></span></label>
+              </div>
+              <div class="card" style="border-color:#f1c3bf">
+                <div class="card-head" style="margin-bottom:6px"><h2>Danger zone</h2></div>
+                <p class="muted t-caption" id="dataNote"></p>
+                <button class="btn btn-danger-ghost btn-sm" id="resetDrawBtn" style="margin-top:10px"><i data-icon="rotate" data-size="16"></i> Reset draw</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <nav class="bottom-nav" aria-label="Main" id="bottomNav"></nav>
+  </div>
+
+  <script src="/ui.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

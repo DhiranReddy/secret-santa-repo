@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secret Santa</title>
+  <meta name="description" content="Run your team's Secret Santa: sign-ups, a fair one-time draw, anonymous hints and a grand reveal." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <!-- ======================= Landing (generic) ======================= -->
+  <div class="signin hidden" id="landingView">
+    <div class="signin-bar">
+      <span class="brand-tile"><i data-icon="gift" data-size="18"></i></span>
+      <span class="sh-title">Secret Santa</span>
+      <a class="btn btn-secondary btn-sm" href="#create" data-view="create"><i data-icon="sparkles" data-size="16"></i> <span class="btn-label">Create a room</span></a>
+    </div>
+    <div class="signin-hero">
+      <div class="signin-grid">
+        <div class="signin-copy fade-up">
+          <div class="eyebrow">Secret Santa for teams</div>
+          <h1>Gift exchanges, minus the spreadsheet.</h1>
+          <p class="lead">Create a room for your team, invite everyone by email, and let the app run the draw, the reminders and the grand reveal.</p>
+        </div>
+        <div class="signin-card fade-up">
+          <h2>Join your team's room</h2>
+          <p class="sub">Enter the room code from your organiser or invite email.</p>
+          <form id="codeForm" novalidate>
+            <label class="lbl" for="roomCode">Room code</label>
+            <input class="input code-input" id="roomCode" type="text" maxlength="9" placeholder="e.g. K7P2QD" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:18px">Continue <i data-icon="arrowRight" data-size="18"></i></button>
+            <p class="spam-note"><i data-icon="mail" data-size="14"></i><span>Can't find your invite email? Check your <b>Spam</b> or <b>Promotions</b> folder.</span></p>
+          </form>
+          <div class="or"><span>or</span></div>
+          <a class="btn btn-accent btn-lg btn-block" href="#create" data-view="create" id="createLink"><i data-icon="sparkles" data-size="18"></i> Create a room for your team</a>
+          <p class="form-foot">Free · takes about two minutes</p>
+        </div>
+        <div class="signin-dates fade-up">
+          <div class="signin-date"><span class="ic-wrap"><i data-icon="mail" data-size="18"></i></span><div><div class="when">Invite by email</div><div class="what">Everyone gets a personal link to join</div></div></div>
+          <div class="signin-date"><span class="ic-wrap"><i data-icon="gift" data-size="18"></i></span><div><div class="when">Fair, one-time draw</div><div class="what">Nobody gets themselves; pairing rules supported</div></div></div>
+          <div class="signin-date"><span class="ic-wrap"><i data-icon="sparkles" data-size="18"></i></span><div><div class="when">Grand reveal</div><div class="what">Full-screen reveal on exchange day, plus anonymous hints</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= Create a room ======================= -->
+  <div class="signin hidden" id="createView">
+    <div class="signin-bar">
+      <span class="brand-tile"><i data-icon="gift" data-size="18"></i></span>
+      <span class="sh-title">Secret Santa</span>
+      <a class="btn btn-secondary btn-sm" href="#" data-view="landing"><i data-icon="arrowLeft" data-size="16"></i> <span class="btn-label">Back</span></a>
+    </div>
+    <div class="create-wrap">
+      <div class="create-head">
+        <div class="eyebrow">New room</div>
+        <h1 class="t-h1">Set up your team's Secret Santa</h1>
+        <p class="muted">You'll be the organiser. Everything here can be changed later in Settings.</p>
+      </div>
+      <form id="createForm" class="create-grid" novalidate>
+        <section class="card">
+          <div class="card-head"><h2>Your event</h2></div>
+          <label class="lbl" for="cTeam" style="margin-top:0">Team name</label>
+          <input class="input" id="cTeam" maxlength="80" placeholder="e.g. Platform Engineering" />
+          <div class="row2">
+            <div><label class="lbl" for="cEvent">Event name</label><input class="input" id="cEvent" maxlength="80" /></div>
+            <div><label class="lbl" for="cBudget">Gift budget <span class="hint">· optional</span></label><input class="input" id="cBudget" maxlength="40" placeholder="e.g. ₹500 or $25" /></div>
+          </div>
+          <label class="lbl" for="cNote">Note <span class="hint">· optional, shown to everyone</span></label>
+          <input class="input" id="cNote" maxlength="120" placeholder="e.g. Gift exchange followed by team lunch" />
+          <div class="date-steps">
+            <div><label class="lbl" for="cJoinStart"><span class="step-n">1</span> Joining opens</label><input class="input" id="cJoinStart" type="date" /></div>
+            <div><label class="lbl" for="cJoinEnd"><span class="step-n">2</span> Joining closes</label><input class="input" id="cJoinEnd" type="date" /></div>
+            <div><label class="lbl" for="cPickStart"><span class="step-n">3</span> Picking opens</label><input class="input" id="cPickStart" type="date" /></div>
+            <div><label class="lbl" for="cDate"><span class="step-n">4</span> Exchange day</label><input class="input" id="cDate" type="date" /></div>
+          </div>
+          <p class="t-caption faint" style="margin-top:6px">Picking stays open until exchange day, so everyone has picked before the event.</p>
+          <div class="row2">
+            <div><label class="lbl" for="cTz">Timezone</label><select class="input" id="cTz"></select></div>
+            <div><label class="lbl" for="cDomain">Allowed email domain <span class="hint">· optional</span></label><input class="input" id="cDomain" maxlength="120" placeholder="e.g. company.com" /></div>
+          </div>
+          <label class="lbl">Who can join?</label>
+          <div class="options">
+            <label class="option"><input type="radio" name="cJoin" value="code" checked /> Anyone with the room code</label>
+            <label class="option"><input type="radio" name="cJoin" value="invite" /> Invited people only</label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>About you</h2></div>
+          <label class="lbl" for="cName" style="margin-top:0">Full name</label>
+          <input class="input" id="cName" maxlength="60" autocomplete="name" />
+          <label class="lbl" for="cEmail">Email</label>
+          <input class="input" id="cEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@company.com" />
+          <div class="row2">
+            <div><label class="lbl" for="cPass">Password <span class="hint">· 6+ characters</span></label><input class="input" id="cPass" type="password" maxlength="64" autocomplete="new-password" /></div>
+            <div><label class="lbl" for="cConfirm">Confirm</label><input class="input" id="cConfirm" type="password" maxlength="64" autocomplete="new-password" /></div>
+          </div>
+          <div class="gift-toggle" style="margin-top:18px">
+            <label class="switch">
+              <input type="checkbox" id="cInDraw" checked />
+              <span><span class="t">I'm taking part in the draw too</span><br /><span class="d">Turn off if you're only organising.</span></span>
+            </label>
+          </div>
+          <div id="cLunchWrap">
+            <label class="lbl">Your lunch preference</label>
+            <div class="options">
+              <label class="option"><input type="radio" name="cLunch" value="veg" /> Veg</label>
+              <label class="option"><input type="radio" name="cLunch" value="nonveg" /> Non-veg</label>
+              <label class="option"><input type="radio" name="cLunch" value="skip" /> Skipping</label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:22px" id="createBtn"><i data-icon="sparkles" data-size="18"></i> Create room</button>
+        </section>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================= A room's sign-up / sign-in ======================= -->
+  <div class="signin hidden" id="signinView">
+    <div class="signin-bar">
+      <span class="brand-tile"><i data-icon="gift" data-size="18"></i></span>
+      <span class="sh-title">Secret Santa</span>
+      <a class="btn btn-secondary btn-sm" href="/" id="changeRoom"><i data-icon="arrowLeft" data-size="16"></i> <span class="btn-label">Change room</span></a>
+    </div>
+    <div class="signin-hero">
+      <div class="signin-grid">
+        <div class="signin-copy fade-up">
+          <div class="eyebrow" id="siTeam">Holiday gift exchange</div>
+          <h1 id="siEvent">Secret Santa</h1>
+          <p class="lead" id="siLead"></p>
+          <div class="room-chip" id="siRoom"></div>
+        </div>
+
+        <div class="signin-card fade-up">
+          <div class="banner banner-ok hidden" id="inviteBanner" style="margin-bottom:16px"><i data-icon="mail" data-size="18"></i><div id="inviteText"></div></div>
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" aria-selected="true" data-auth="signup">Sign up</button>
+            <button class="tab" role="tab" aria-selected="false" data-auth="signin">Sign in</button>
+          </div>
+
+          <form id="signupForm" autocomplete="on" novalidate>
+            <h2>Join the Secret Santa</h2>
+            <p class="sub" id="signupSub">Loading…</p>
+            <div id="signupBody">
+              <label class="lbl">Are you available on the day?</label>
+              <div class="options">
+                <label class="option"><input type="radio" name="available" value="yes" /> Yes, count me in</label>
+                <label class="option"><input type="radio" name="available" value="no" /> No, I can't make it</label>
+              </div>
+              <div id="yesFields">
+                <label class="lbl" for="name">Full name</label>
+                <input class="input" id="name" type="text" maxlength="60" placeholder="e.g. Priya Sharma" autocomplete="name" />
+                <label class="lbl" for="email">Email</label>
+                <input class="input" id="email" type="email" maxlength="120" placeholder="you@company.com" autocomplete="email" />
+                <label class="lbl">Lunch preference</label>
+                <div class="options">
+                  <label class="option"><input type="radio" name="lunch" value="veg" /> Veg</label>
+                  <label class="option"><input type="radio" name="lunch" value="nonveg" /> Non-veg</label>
+                  <label class="option"><input type="radio" name="lunch" value="skip" /> Skipping</label>
+                </div>
+                <label class="lbl" for="password">Create a password <span class="hint">· at least 6 characters</span></label>
+                <input class="input" id="password" type="password" maxlength="64" autocomplete="new-password" />
+                <label class="lbl" for="confirm">Confirm password</label>
+                <input class="input" id="confirm" type="password" maxlength="64" autocomplete="new-password" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:22px" id="signupBtn">Sign me up</button>
+              <p class="spam-note"><i data-icon="mail" data-size="14"></i><span>We'll email you a confirmation. If it doesn't arrive, check <b>Spam</b> or <b>Promotions</b>.</span></p>
+            </div>
+          </form>
+
+          <form id="signinForm" class="hidden" autocomplete="on" novalidate>
+            <h2>Welcome back</h2>
+            <p class="sub">Sign in to see your status and, from picking day, pick your name.</p>
+            <label class="lbl" for="lEmail">Email</label>
+            <input class="input" id="lEmail" type="email" autocomplete="email" placeholder="you@company.com" />
+            <label class="lbl" for="lPassword">Password</label>
+            <input class="input" id="lPassword" type="password" autocomplete="current-password" />
+            <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:22px">Sign in</button>
+            <p class="form-foot">Forgot your password? Ask your organiser to reset it.</p>
+          </form>
+        </div>
+
+        <div class="signin-dates fade-up" id="siDates"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= Signed in ======================= -->
+  <div class="app hidden" id="appView">
+    <header class="sh">
+      <a class="sh-logo" href="#home">
+        <span class="brand-tile"><i data-icon="gift" data-size="18"></i></span>
+        <span class="sh-title">Secret Santa <small id="shTeam"></small></span>
+      </a>
+      <div class="sh-right">
+        <a class="btn btn-accent btn-sm hidden" href="/admin" id="consoleBtn"><i data-icon="shield" data-size="16"></i> <span class="btn-label">Organiser console</span></a>
+        <button class="icon-btn" id="snowToggle" title="Toggle snow" aria-pressed="true"><i data-icon="snow" data-size="18"></i></button>
+        <div class="menu-wrap">
+          <button class="avatar-btn" data-menu="userMenu" aria-label="Account">
+            <span class="avatar" id="avInitials">?</span><i data-icon="chevronDown" data-size="14" data-sw="2.5"></i>
+          </button>
+          <div class="menu hidden" id="userMenu" data-menu-panel>
+            <div class="menu-head">
+              <span class="avatar avatar-lg" id="avInitials2">?</span>
+              <div style="min-width:0">
+                <div class="menu-name" id="mnName"></div>
+                <div class="menu-email" id="mnEmail"></div>
+              </div>
+            </div>
+            <div class="menu-section">
+              <div class="t-caption faint">Room code</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <span class="code-text" id="mnCode"></span>
+                <button class="btn btn-tertiary btn-xs" id="copyCode"><i data-icon="copy" data-size="14"></i> Copy link</button>
+              </div>
+            </div>
+            <div class="menu-body">
+              <button class="menu-item" data-go="home"><i data-icon="user" data-size="18"></i> My details</button>
+              <button class="menu-item danger" id="logoutBtn"><i data-icon="logout" data-size="18"></i> Sign out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <nav class="side" aria-label="Main" id="sideNav"></nav>
+
+      <main class="app-main">
+        <!-- Overview -->
+        <section class="page" data-page="home">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow" id="hmTeam"></div>
+              <h1 class="t-h1" id="hmTitle">Welcome</h1>
+              <p class="sub" id="hmSub"></p>
+            </div>
+          </div>
+
+          <div class="hero-card hero-split fade-up">
+            <div class="hero-main">
+              <div class="eyebrow" id="heroEyebrow">Secret Santa</div>
+              <h2 class="t-h4" id="heroTitle"></h2>
+              <p id="heroText"></p>
+              <div class="hero-meta" id="heroMeta"></div>
+            </div>
+            <div class="hero-stats" id="kpis"></div>
+          </div>
+
+          <div class="grid grid-3">
+            <div class="card">
+              <div class="card-head"><h2>Your checklist</h2></div>
+              <ul class="check-list compact" id="checklist"></ul>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Key dates</h2></div>
+              <ul class="timeline" id="timeline"></ul>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>My details</h2></div>
+              <dl class="kv">
+                <dt>Name</dt><dd id="dName"></dd>
+                <dt>Email</dt><dd id="dEmail"></dd>
+                <dt>Joined</dt><dd id="dSigned"></dd>
+                <dt>Lunch</dt>
+                <dd>
+                  <select class="input input-sm" id="myLunch">
+                    <option value="" disabled>Choose…</option>
+                    <option value="veg">Veg</option>
+                    <option value="nonveg">Non-veg</option>
+                    <option value="skip">Skipping lunch</option>
+                  </select>
+                </dd>
+              </dl>
+              <div id="withdrawWrap" class="hidden" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-soft)">
+                <button class="btn btn-danger-ghost btn-sm" id="withdrawBtn"><i data-icon="trash" data-size="16"></i> Withdraw from Secret Santa</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- My Secret Santa -->
+        <section class="page hidden" data-page="pick">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Your pick</div>
+              <h1 class="t-h1">My Secret Santa</h1>
+              <p class="sub">You get one pick, and you'll never draw yourself. Keep it a secret!</p>
+            </div>
+          </div>
+          <div class="grid grid-main">
+            <div class="card">
+              <div id="pickStage" class="pick-stage">
+                <div class="lock" id="pickIcon"><i data-icon="lock" data-size="28"></i></div>
+                <h3 id="pickTitle">Picking opens soon</h3>
+                <p id="pickText"></p>
+                <button class="btn btn-accent btn-lg" id="pickBtn" disabled><i data-icon="gift" data-size="18"></i> Pick my name</button>
+              </div>
+              <div id="revealWrap" class="hidden">
+                <div class="reveal-card fade-up">
+                  <div class="shuffle hidden" id="shuffle">🎄🎁⭐</div>
+                  <div id="revealBody">
+                    <div class="label">You are the Secret Santa for</div>
+                    <div class="name" id="rName"></div>
+                    <div class="when" id="rWhen"></div>
+                  </div>
+                </div>
+                <form class="clue-box" id="clueForm">
+                  <div class="clue-head">
+                    <span class="clue-ic"><i data-icon="sparkles" data-size="16"></i></span>
+                    <div class="grow"><div class="t">Your grand-reveal clue</div><div class="d" id="clueIntro">On exchange day your clue appears on the big screen and the team tries to guess who your giftee is.</div></div>
+                    <span class="chip" id="clueChip">Not written</span>
+                  </div>
+                  <textarea class="input" id="clueText" maxlength="200" rows="2" placeholder="e.g. First to the coffee machine every morning, secret karaoke legend 🎤"></textarea>
+                  <div class="clue-foot"><span class="t-caption faint" id="clueCount">0 / 200 · don't give the name away!</span><button class="btn btn-primary btn-sm" type="submit" id="clueBtn"><i data-icon="check" data-size="14"></i> Save clue</button></div>
+                </form>
+                <div class="gift-toggle">
+                  <label class="switch">
+                    <input type="checkbox" id="giftReady" />
+                    <span><span class="t">My gift is bought and wrapped</span><br /><span class="d">This lets the organiser know you're ready for the exchange.</span></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Gift tips</h2></div>
+              <ul class="check-list">
+                <li><span class="check-ic"><i data-icon="wallet" data-size="14"></i></span><div class="grow"><div class="t">Stay in budget</div><div class="d" id="tipBudget">Keep it fair for everyone.</div></div></li>
+                <li><span class="check-ic"><i data-icon="message" data-size="14"></i></span><div class="grow"><div class="t">Ask for hints</div><div class="d">Send your giftee an anonymous message.</div></div></li>
+                <li><span class="check-ic"><i data-icon="gift" data-size="14"></i></span><div class="grow"><div class="t">Label the gift</div><div class="d">Write your recipient's name on it, not yours.</div></div></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Messages -->
+        <section class="page hidden" data-page="messages">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Anonymous</div>
+              <h1 class="t-h1">Messages</h1>
+              <p class="sub">Ask for gift hints without giving yourself away. Names are never shown, so don't sign your messages.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="banner banner-info hidden" id="chatLocked"><i data-icon="lock" data-size="18"></i><div>Messaging opens once you've picked your name, or once your own Secret Santa has picked you.</div></div>
+            <div id="chatWrap">
+              <div class="tabs" role="tablist">
+                <button class="tab" role="tab" aria-selected="true" data-chat="giftee" id="tabGiftee">To my giftee <span class="side-badge hidden" style="position:static;margin-left:6px" id="bGiftee"></span></button>
+                <button class="tab" role="tab" aria-selected="false" data-chat="santa" id="tabSanta">To my Secret Santa <span class="side-badge hidden" style="position:static;margin-left:6px" id="bSanta"></span></button>
+              </div>
+              <div class="chat">
+                <div class="chat-log" id="chatLog"></div>
+                <form class="chat-form" id="chatForm">
+                  <input class="input" type="text" id="chatText" maxlength="400" placeholder="Write a message…" autocomplete="off" />
+                  <button class="btn btn-primary" type="submit"><i data-icon="send" data-size="16"></i> Send</button>
+                </form>
+                <p class="t-caption faint" id="chatNote" style="margin-top:8px"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- How it works -->
+        <section class="page hidden" data-page="help">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Guide</div>
+              <h1 class="t-h1">How it works</h1>
+              <p class="sub">From sign-up to the grand reveal guessing game.</p>
+            </div>
+          </div>
+          <div class="grid grid-main">
+            <div class="card">
+              <ol class="steps">
+                <li><div><b>Join the room</b><span>Sign up before picking opens. Only people available on the day go into the draw.</span></div></li>
+                <li><div><b>Pick your name</b><span>The <i>Pick my name</i> button unlocks on picking day. You get one pick and you'll never get yourself.</span></div></li>
+                <li><div><b>Ask for hints</b><span>Send anonymous messages to your giftee, and reply to your own Secret Santa.</span></div></li>
+                <li><div><b>Write a clue</b><span>Describe your giftee without naming them. At the grand reveal the team guesses who it is before the big reveal.</span></div></li>
+                <li><div><b>Get the gift &amp; exchange</b><span>Stay within the budget, tick <i>Gift ready</i> once it's wrapped, and bring it on exchange day.</span></div></li>
+              </ol>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Good to know</h2></div>
+              <ul class="check-list">
+                <li><span class="check-ic"><i data-icon="lock" data-size="14"></i></span><div class="grow"><div class="t">Your pick is private</div><div class="d">Only you and the organiser can see it.</div></div></li>
+                <li><span class="check-ic"><i data-icon="key" data-size="14"></i></span><div class="grow"><div class="t">Forgot your password?</div><div class="d">Your organiser can reset it for you.</div></div></li>
+                <li><span class="check-ic"><i data-icon="rotate" data-size="14"></i></span><div class="grow"><div class="t">Changed your plans?</div><div class="d">Withdraw from My details while sign-ups are open, or tell your organiser.</div></div></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main" id="bottomNav"></nav>
+  </div>
+
+  <script src="/ui.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

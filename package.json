@@ -1,0 +1,21 @@
+{
+  "name": "secret-santa",
+  "version": "1.0.0",
+  "description": "Team Secret Santa: sign-up, one-time name pick, organiser console, grand reveal",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.41.1",
+    "cookie-session": "^2.1.1",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "nodemailer": "^6.10.1"
+  }
+}

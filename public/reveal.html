@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grand Reveal</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --wine: #3a0d1f; --gold: #f4b942; --gold-soft: #f7d98b; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, Arial, sans-serif;
+      color: #fff;
+      background: radial-gradient(1100px 700px at 55% 40%, #8e1b34 0%, #6e1429 40%, #4d0f20 75%, #3a0b18 100%);
+      height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+    }
+    canvas { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 28px; border-bottom: 1px solid #ffffff1f; background: #3a0d1f99; position: relative; z-index: 2; }
+    .title { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 1.05rem; min-width: 0; }
+    .title small { display: block; font-weight: 400; opacity: .75; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rv-tile { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--gold); color: var(--wine); flex-shrink: 0; }
+    .tools { display: flex; gap: 8px; align-items: center; }
+    .progress { font-weight: 700; color: var(--gold); margin-right: 6px; white-space: nowrap; }
+    button, a.btn, select { font: inherit; font-weight: 600; border-radius: 999px; cursor: pointer; border: 1px solid #ffffff59; background: transparent; color: #fff; padding: 8px 14px; text-decoration: none; font-size: .9rem; }
+    select { padding: 7px 12px; appearance: none; }
+    select option { color: #000; }
+    button:hover, a.btn:hover, select:hover { background: #ffffff1a; }
+    main { flex: 1; display: grid; place-items: center; padding: 20px; position: relative; z-index: 2; min-height: 0; }
+    .stage { text-align: center; max-width: 1100px; width: 100%; }
+    .kicker { text-transform: uppercase; letter-spacing: .2em; font-weight: 700; color: var(--gold-soft); font-size: clamp(.85rem, 1.5vw, 1.1rem); }
+    .giver { font-size: clamp(2.4rem, 7.5vw, 6rem); font-weight: 600; letter-spacing: -1.5px; line-height: 1.05; margin: 12px 0 4px; }
+    .giver.small { font-size: clamp(1.4rem, 3.2vw, 2.4rem); margin: 6px 0 0; opacity: .9; }
+    .is-for { font-size: clamp(1.1rem, 2.4vw, 1.8rem); opacity: .85; }
+    .clue {
+      margin: 26px auto 6px; max-width: 900px; padding: clamp(18px, 3vw, 34px) clamp(20px, 4vw, 48px);
+      border-radius: 24px; background: #ffffff12; border: 1px solid #ffffff2e; backdrop-filter: blur(4px);
+      font-size: clamp(1.3rem, 3.4vw, 2.6rem); line-height: 1.35; font-weight: 500; position: relative;
+    }
+    .clue::before { content: "“"; position: absolute; left: 18px; top: -18px; font-size: 5rem; line-height: 1; color: var(--gold); font-family: Georgia, serif; }
+    .clue.none { font-size: clamp(1.1rem, 2.4vw, 1.7rem); opacity: .85; font-style: italic; }
+    .guess { margin-top: 18px; font-size: clamp(1rem, 2vw, 1.4rem); opacity: .9; }
+    .timer { width: 96px; height: 96px; margin: 16px auto 0; position: relative; }
+    .timer svg { transform: rotate(-90deg); }
+    .timer .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: var(--gold); }
+    .timer.urgent .num { animation: pulse .5s ease-in-out infinite alternate; }
+    @keyframes pulse { to { transform: scale(1.15); } }
+    .receiver { font-size: clamp(2.6rem, 8.5vw, 7rem); font-weight: 600; letter-spacing: -1.5px; line-height: 1.05; margin: 14px 0 8px; color: var(--gold); min-height: 1.1em; text-shadow: 0 6px 30px rgba(244, 185, 66, .3); }
+    .receiver.spinning { color: #ffffff8c; text-shadow: none; filter: blur(1px); }
+    .receiver.pop { animation: pop .55s cubic-bezier(.2, 1.6, .4, 1); }
+    @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .gift { font-size: clamp(3rem, 7vw, 5rem); margin: 18px 0 0; display: inline-block; animation: wiggle 1.6s ease-in-out infinite; }
+    @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+    .cta { margin-top: 24px; background: var(--gold); color: var(--wine); border: none; font-size: clamp(1.05rem, 1.8vw, 1.4rem); font-weight: 800; padding: 15px 40px; box-shadow: 0 10px 30px rgba(244,185,66,.3); }
+    .cta:hover { background: #fff; }
+    .cta.ready { animation: ready 1.1s ease-in-out infinite; }
+    @keyframes ready { 0%,100% { box-shadow: 0 0 0 0 rgba(244,185,66,.65); transform: scale(1); } 50% { box-shadow: 0 0 0 18px rgba(244,185,66,0); transform: scale(1.06); } }
+    .cta.ghost { background: transparent; color: #fff; border: 1px solid #ffffff59; box-shadow: none; margin-left: 8px; }
+    .hint { margin-top: 14px; opacity: .6; font-size: .92rem; }
+    .next-up { margin-top: 6px; font-size: clamp(1rem, 2vw, 1.35rem); opacity: .9; }
+    .clue-recap { margin: 10px auto 0; max-width: 760px; opacity: .75; font-style: italic; font-size: clamp(.95rem, 1.6vw, 1.15rem); }
+    .trail { position: relative; z-index: 2; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 12px 24px 18px; max-height: 20vh; overflow-y: auto; }
+    .trail span { background: #ffffff14; border: 1px solid #ffffff2e; padding: 4px 12px; border-radius: 999px; font-size: .88rem; }
+    .trail span b { color: var(--gold); font-weight: 700; }
+    .center-msg { text-align: center; max-width: 720px; }
+    .center-msg h1 { font-size: clamp(2rem, 5vw, 3.6rem); margin: 10px 0; letter-spacing: -1px; }
+    .center-msg p { opacity: .88; font-size: clamp(1rem, 2vw, 1.3rem); }
+    .center-msg a { color: var(--gold); }
+    .rules { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+    .rule { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-radius: 14px; background: #ffffff12; border: 1px solid #ffffff26; font-size: .98rem; }
+    .rule b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--wine); font-size: .85rem; flex-shrink: 0; }
+    .hidden { display: none !important; }
+    @media (max-width: 760px) {
+      header { padding: 10px 14px; gap: 10px; }
+      .title { gap: 10px; font-size: .95rem; }
+      .rv-tile { width: 32px; height: 32px; }
+      .tools { gap: 6px; }
+      .tools .lbl { display: none; }
+      .tools button, .tools a.btn { width: 36px; height: 36px; padding: 0; display: inline-grid; place-items: center; }
+      .tools select { padding: 6px 8px; font-size: .8rem; }
+      .hint { display: none; }
+      .timer { width: 76px; height: 76px; }
+      .timer svg { width: 76px; height: 76px; }
+    }
+    @media (max-width: 460px) { .title small { display: none; } #randomBtn, #timerSel { display: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <header>
+    <div class="title">
+      <span class="rv-tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span>
+      <div style="min-width:0"><span id="evName">Secret Santa</span><small id="teamName">Grand reveal</small></div>
+    </div>
+    <div class="tools">
+      <span class="progress" id="progress"></span>
+      <select id="timerSel" title="Guessing time">
+        <option value="10">⏱ 10s</option>
+        <option value="20">⏱ 20s</option>
+        <option value="30">⏱ 30s</option>
+        <option value="0">⏱ Off</option>
+      </select>
+      <button id="prevBtn" title="Back (←)">←<span class="lbl"> Back</span></button>
+      <button id="restartBtn" title="Start again">↺<span class="lbl"> Restart</span></button>
+      <button id="randomBtn" title="Start the chain from a random person">🎲<span class="lbl"> Random start</span></button>
+      <button id="fsBtn" title="Fullscreen (F)">⛶<span class="lbl"> Fullscreen</span></button>
+      <a class="btn" href="/admin" title="Back to the console">✕<span class="lbl"> Console</span></a>
+    </div>
+  </header>
+
+  <main>
+    <div class="center-msg hidden" id="msgBox"><h1 id="msgTitle"></h1><p id="msgText"></p></div>
+
+    <!-- intro -->
+    <div class="center-msg hidden" id="intro">
+      <div class="kicker">🎄 The grand reveal</div>
+      <h1 id="introTitle">Guess the giftee!</h1>
+      <p id="introText"></p>
+      <div class="rules">
+        <div class="rule"><b>1</b> Meet the Secret Santa</div>
+        <div class="rule"><b>2</b> Read their clue &amp; shout your guesses</div>
+        <div class="rule"><b>3</b> Drumroll… the big reveal!</div>
+      </div>
+      <button class="cta" id="startBtn">Let's go 🎅</button>
+      <div class="hint">Press <b>Space</b> to move on · <b>←</b> to go back · <b>F</b> for fullscreen</div>
+    </div>
+
+    <!-- step 1: the Santa -->
+    <div class="stage hidden" id="stGiver">
+      <div class="kicker" id="kick1">🎅 Secret Santa</div>
+      <div class="giver" id="giver1"></div>
+      <div class="is-for">is the Secret Santa for…</div>
+      <div class="gift">🎁</div><br />
+      <button class="cta" id="toClueBtn">Show the clue 🕵️</button>
+    </div>
+
+    <!-- step 2: the clue -->
+    <div class="stage hidden" id="stClue">
+      <div class="kicker">🕵️ Who is <span id="giver2a"></span>'s giftee?</div>
+      <div class="clue" id="clueText"></div>
+      <div class="guess" id="guessLine">Shout your guesses! 🗣️</div>
+      <div class="timer" id="timer">
+        <svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" stroke="#ffffff26" stroke-width="8" fill="none"/><circle id="timerArc" cx="48" cy="48" r="42" stroke="#f4b942" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="0"/></svg>
+        <div class="num" id="timerNum"></div>
+      </div>
+      <button class="cta" id="revealBtn">Reveal! 🥁</button>
+    </div>
+
+    <!-- step 3: the reveal -->
+    <div class="stage hidden" id="stReveal">
+      <div class="giver small" id="giver3"></div>
+      <div class="is-for">is the Secret Santa for</div>
+      <div class="receiver" id="receiver"></div>
+      <div class="clue-recap" id="clueRecap"></div>
+      <div class="next-up" id="nextUp"></div>
+      <button class="cta" id="nextBtn">Next →</button>
+    </div>
+
+    <!-- finale -->
+    <div class="center-msg hidden" id="finale">
+      <h1>🎉 That's everyone!</h1>
+      <p>Thank you all for taking part. Enjoy your gifts!</p>
+      <p style="margin-top:22px"><button class="cta" id="againBtn">↺ Start again</button></p>
+    </div>
+  </main>
+
+  <div class="trail" id="trail"></div>
+  <script src="/reveal.js"></script>
+</body>
+</html>
