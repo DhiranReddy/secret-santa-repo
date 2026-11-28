@@ -53,7 +53,7 @@ Data is stored in `data/rooms/<CODE>.json`, with backups in `data/backups/<CODE>
 | `SESSION_SECRET` | Long random string that signs login cookies |
 | `ALLOW_ROOM_CREATION` | `no` stops new rooms being created from the home page |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Email for invites, confirmations and reminders. Works with any SMTP service, e.g. Resend or Brevo. |
-| `APP_URL` | Public site address used in email links. If blank, the address people visit is used. |
+| `APP_URL` | Public site address used in email links. If blank on Vercel, the project domain (or deployment URL) is used; locally, the address people visit is used. |
 
 ## Storage
 

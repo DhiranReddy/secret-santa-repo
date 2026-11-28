@@ -72,7 +72,11 @@ function cfg() {
     },
   };
 }
-const baseUrl = (req) => cfg().appUrl || `${req.protocol}://${req.get('host')}`;
+const baseUrl = (req) => {
+  const url = cfg().appUrl || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  if (!url) return `${req.protocol}://${req.get('host')}`;
+  return `${/^https?:\/\//i.test(url) ? '' : 'https://'}${url}`.replace(/\/+$/, '');
+};
 
 // ===========================================================================
 // Storage: Upstash Redis when configured, otherwise JSON files.
