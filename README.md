@@ -1,18 +1,109 @@
-# 🎅 Secret Santa
+<p align="center">
+  <img src="public/favicon.svg" width="72" alt="Secret Santa logo">
+</p>
 
-Secret Santa as a small service. Any team can create a **room**, invite people by email, and let the app run the draw, the reminders and the grand reveal.
+<h1 align="center">Secret Santa</h1>
 
-## How it works
+<p align="center">
+  <b>Gift exchanges, minus the spreadsheet. A team creates a room, invites people by email, and the app runs the draw, the reminders and the grand reveal.</b>
+</p>
 
-| Who | What they do |
-|---|---|
-| **Organiser** | Creates a room on the home page with their own details plus the team's event: team name, dates, budget and note. Gets a 6-character **room code**, and opens the **organiser console** at `/admin`. |
-| **Organiser** | Invites people on the **Invites** page by pasting emails. Each person gets a personal join link by email, or a link to copy if email isn't set up. |
-| **Participant** | Opens the invite link, or enters the room code on the home page, and signs up. Later they sign in with the room code, email and password. |
-| **Everyone** | Picks a name during the picking window, sends anonymous hint messages, ticks *Gift ready*, and joins the grand reveal on exchange day. |
-| **Platform owner** | Signs in at `/platform` with `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Sees every room, opens any room's console, and deletes old rooms. |
+<p align="center">
+  <a href="#run-it-locally"><b>Run it locally</b></a> ·
+  <a href="#product-tour">Product tour</a> ·
+  <a href="#organiser-console">Organiser console</a> ·
+  <a href="#settings-env">Settings</a> ·
+  <a href="#docker">Docker</a>
+</p>
 
-Rooms are fully isolated: each has its own members, draw, messages and settings. The same email can join several rooms with separate accounts.
+<p align="center">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white">
+  <img alt="Express" src="https://img.shields.io/badge/Express-000000?logo=express&logoColor=white">
+  <img alt="Storage" src="https://img.shields.io/badge/storage-JSON_files_or_Upstash_Redis-DC382D?logo=redis&logoColor=white">
+  <img alt="Email" src="https://img.shields.io/badge/email-any_SMTP_·_Resend-555">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white">
+</p>
+
+<p align="center">
+  <img src="docs/media/reveal.gif" width="900" alt="The grand reveal: a Santa is named, the room guesses, then the giftee is revealed with confetti">
+  <br><sub>The grand reveal on exchange day, running locally with a demo team.</sub>
+</p>
+
+---
+
+## What Secret Santa is
+
+Running a team gift exchange usually means a spreadsheet, a hat and someone who knows every match. This app takes that job over. Each team gets its own **room** with a 6-character code: people join, pick a name during the picking window, send anonymous hints and mark their gift as ready, and on exchange day the whole team watches a full-screen reveal.
+
+Rooms are fully separate, so one deployment can host many teams, and the same email can join several rooms.
+
+> Designed and built by **Dhiran Reddy**.
+
+---
+
+## Product tour
+
+### Join with a room code
+
+<img src="docs/media/home.gif" width="900" alt="Home page with the room code form and Create a room">
+
+People enter the room code from their organiser or open their invite link. Anyone can create a room for their own team in about two minutes.
+
+### Everything a participant needs on one page
+
+<img src="docs/media/member.gif" width="900" alt="Participant view with countdown, who they're gifting, checklist and key dates">
+
+A countdown to exchange day, who you're gifting, the budget, a checklist (lunch, pick your name, reveal clue, gift ready) and the key dates.
+
+### An organiser dashboard
+
+<img src="docs/media/overview.gif" width="900" alt="Organiser dashboard with counts, needs attention, status and run of show">
+
+How many people are in the draw, have picked and have their gift ready, who needs chasing, the room's status and the run of show. Everything can be downloaded as an Excel file.
+
+### Manage every participant
+
+<img src="docs/media/participants.gif" width="900" alt="Participants table with lunch, picked, gift and clue status">
+
+Search and filter, send reminders, and manage each person: reset a password, make them a co-organiser, take them out of the draw or remove them. Matches stay hidden until you choose to show them, in case someone can see your screen.
+
+### Invites, rules and settings
+
+<img src="docs/media/invites.png" width="900" alt="Invites page">
+
+Invite people by pasting emails. Each person gets a personal join link, or a link to copy if email isn't set up.
+
+<img src="docs/media/rules.png" width="900" alt="Pairing rules page">
+
+Pairing rules stop two people from drawing each other.
+
+<img src="docs/media/settings.gif" width="900" alt="Settings with event details, picking mode and danger zone">
+
+Edit the event details and dates, open or close picking, close sign-ups early, show everyone their Secret Santa after the event, or reset the draw.
+
+*All screens show the app running locally with a made-up team.*
+
+---
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| **Server** | Node.js, Express, signed session cookies |
+| **Web** | Plain HTML, CSS and JavaScript served by the same app |
+| **Storage** | JSON files with automatic backups, or Upstash Redis on hosts without a disk |
+| **Email** | Nodemailer with any SMTP service; Resend's batch API for large invite lists |
+| **Deploy** | Docker, or Vercel with Redis |
+
+## By the numbers
+
+| | |
+| --- | --- |
+| API routes | **38** |
+| Application code | **~3.4k lines** of JavaScript |
+| Email limits per room | **150 a day, 500 in total** (configurable) |
+
+---
 
 ## Run it locally
 
